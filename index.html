@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>얼짱몸짱 — AI전도사</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Noto Sans KR : 맑은 고딕 계열, 모든 플랫폼 동일하게 렌더링 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:        '#F7F5F0',
+            stone:        '#EDE9E1',
+            border:       '#E8E8E8',
+            charcoal:     '#1A1A1A',
+            charcoal2:    '#2A2A2A',
+            muted:        '#5C5C5C',
+            forest:       '#4A7C59',
+            'forest-dark':'#3A6347',
+            dusty:        '#5B7FA6',
+            'dusty-dark': '#4A6A8E',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ─── Base ─────────────────────────────── */
+    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+           background-color: #FFFFFF; color: #1A1A1A; }
+
+    /* ─── Fade animation ────────────────────── */
+    .fade-up { opacity:0; transform:translateY(28px);
+               transition: opacity .6s ease, transform .6s ease; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+    .fade-up.d1 { transition-delay:.1s; }
+    .fade-up.d2 { transition-delay:.2s; }
+    .fade-up.d3 { transition-delay:.3s; }
+    .fade-up.d4 { transition-delay:.4s; }
+
+    /* ─── Nav ───────────────────────────────── */
+    #navbar { transition: background .3s, box-shadow .3s; }
+    #navbar.scrolled {
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 1px 0 #e5e5e5;
+    }
+
+    /* ─── Hero editorial ────────────────────── */
+    .hero-rule { height:1px; background:#E0E0E0; }
+
+    /* 콜라주 프레임 */
+    .collage-wrap { position:relative; width:min(200px,42vw); margin:0 auto; aspect-ratio:1/1.05; }
+    .collage-img   { width:100%; height:100%; object-fit:cover; display:block; }
+    .collage-deco  { position:absolute; inset:0; pointer-events:none; }
+
+    /* 초대형 이름 */
+    .hero-name {
+      font-size: clamp(2rem, 6vw, 6rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 0.88;
+      color: #0A0A0A;
+      text-align: center;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ─── Typing cursor ─────────────────────── */
+    .cursor { display:inline-block; width:2px; height:1em; background:#4A7C59;
+              margin-left:2px; vertical-align:middle; animation:blink .9s step-end infinite; }
+    @keyframes blink { 50%{opacity:0;} }
+
+    /* ─── Mobile menu ───────────────────────── */
+    #mobile-menu { max-height:0; overflow:hidden; opacity:0;
+                   transition:max-height .3s ease, opacity .3s ease; }
+    #mobile-menu.open { max-height:320px; opacity:1; }
+
+    /* ─── Skill pill ────────────────────────── */
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:7px 18px;
+            border:1.5px solid #E8E8E8; border-radius:999px; font-size:.85rem; font-weight:500;
+            color:#1A1A1A; background:#FAFAFA;
+            transition:background .2s, border-color .2s, color .2s; cursor:default; }
+    .pill:hover { background:#4A7C59; border-color:#4A7C59; color:#fff; }
+
+    /* ─── Project card ──────────────────────── */
+    .pcard { background:#FFFFFF; border:1.5px solid #E8E8E8; border-radius:14px; overflow:hidden;
+             transition:transform .25s ease, box-shadow .25s ease; }
+    .pcard:hover { transform:translateY(-6px); box-shadow:0 18px 42px rgba(26,26,26,.10); }
+
+    /* ─── Hobby card ────────────────────────── */
+    .hcard { background:#FFFFFF; border:1.5px solid #E8E8E8; border-radius:12px; overflow:hidden;
+             transition:border-color .25s; }
+    .hcard:hover { border-color:#4A7C59; }
+
+    /* ─── YouTube embed ─────────────────────── */
+    .yt-wrap { position:relative; padding-bottom:56.25%; height:0; overflow:hidden;
+               border-radius:12px; border:1.5px solid #E8E8E8; }
+    .yt-wrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+
+    /* ─── Section label (통일된 스타일) ─────── */
+    .sec-label { font-size:.7rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+                 color:#4A7C59; }
+    /* ─── Section title (시인성 강화) ──────── */
+    .sec-title { font-size:clamp(1.6rem,4vw,2.4rem); font-weight:700; color:#1A1A1A;
+                 line-height:1.3; letter-spacing:-.02em; }
+    /* ─── Body text ─────────────────────────── */
+    .body-text { font-size:1rem; font-weight:400; color:#4A4A4A; line-height:1.85; }
+
+    /* ─── Hero bottom bar ───────────────────── */
+    .hero-bar { border-top: 1px solid #E8E8E8; }
+    @media(max-width:639px){ .hero-name { font-size: clamp(2rem,9vw,3rem); } }
+  </style>
+</head>
+
+<body class="font-sans">
+
+<!-- ══════════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-5xl mx-auto px-6 flex items-center justify-between h-16">
+
+    <!-- Logo -->
+    <a href="#hero" class="text-base font-bold text-charcoal tracking-tight">
+      얼짱몸짱
+    </a>
+
+    <!-- Desktop links -->
+    <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+      <li><a href="#about"    class="hover:text-charcoal transition-colors">소개</a></li>
+      <li><a href="#skills"   class="hover:text-charcoal transition-colors">기술</a></li>
+      <li><a href="#projects" class="hover:text-charcoal transition-colors">프로젝트</a></li>
+      <li><a href="#youtube"  class="hover:text-charcoal transition-colors">유튜브</a></li>
+      <li>
+        <a href="#contact"
+           class="px-4 py-2 rounded-full border border-forest text-forest hover:bg-forest hover:text-white transition-all text-sm font-semibold">
+          연락하기
+        </a>
+      </li>
+    </ul>
+
+    <!-- Hamburger -->
+    <button id="menu-btn" class="md:hidden flex flex-col gap-[5px] p-2" aria-label="메뉴">
+      <span id="b1" class="block w-5 h-[1.5px] bg-charcoal transition-all duration-300"></span>
+      <span id="b2" class="block w-5 h-[1.5px] bg-charcoal transition-all duration-300"></span>
+      <span id="b3" class="block w-5 h-[1.5px] bg-charcoal transition-all duration-300"></span>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden border-t border-border bg-white/95 backdrop-blur-md">
+    <ul class="flex flex-col px-6 py-4 gap-4 text-sm font-medium text-muted">
+      <li><a href="#about"    class="block hover:text-charcoal transition-colors">소개</a></li>
+      <li><a href="#skills"   class="block hover:text-charcoal transition-colors">기술</a></li>
+      <li><a href="#projects" class="block hover:text-charcoal transition-colors">프로젝트</a></li>
+      <li><a href="#youtube"  class="block hover:text-charcoal transition-colors">유튜브</a></li>
+      <li><a href="#contact"  class="block hover:text-charcoal transition-colors">연락하기</a></li>
+    </ul>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════
+     HERO  —  에디토리얼 스타일
+══════════════════════════════════════════════ -->
+<section id="hero" class="bg-white overflow-hidden" style="display:flex; flex-direction:column;">
+
+  <!-- ① 상단 수평 룰 + 라벨 -->
+  <div class="pt-16 px-6 sm:px-10">
+    <div class="flex items-center gap-4 sm:gap-6 mt-2">
+      <span style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:#999;font-weight:600;white-space:nowrap;">AI 전도사</span>
+      <div class="hero-rule flex-1"></div>
+      <span style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:#999;font-weight:600;white-space:nowrap;">Profile</span>
+    </div>
+  </div>
+
+  <!-- ② 중앙 콜라주 컴포지션 -->
+  <div class="flex-1 flex items-center justify-center py-3 sm:py-4 px-4 relative">
+
+    <div class="collage-wrap fade-up">
+
+      <!-- SVG 데코 오버레이 -->
+      <svg class="collage-deco z-10" viewBox="0 0 400 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 크로스헤어 4모서리 -->
+        <text x="8"   y="28"  font-size="18" fill="#D0D0D0" font-family="monospace" font-weight="300">+</text>
+        <text x="374" y="28"  font-size="18" fill="#D0D0D0" font-family="monospace" font-weight="300">+</text>
+        <text x="8"   y="414" font-size="18" fill="#D0D0D0" font-family="monospace" font-weight="300">+</text>
+        <text x="374" y="414" font-size="18" fill="#D0D0D0" font-family="monospace" font-weight="300">+</text>
+
+        <!-- 상단 원 (타겟 링) -->
+        <circle cx="200" cy="36" r="28" stroke="#E0E0E0" stroke-width="1"/>
+        <circle cx="200" cy="36" r="6"  fill="#D4D4D4"/>
+
+        <!-- 우측 작은 실선 박스 -->
+        <rect x="330" y="260" width="58" height="42" stroke="#E0E0E0" stroke-width="1" fill="none"/>
+        <line x1="330" y1="281" x2="388" y2="281" stroke="#E0E0E0" stroke-width=".5"/>
+
+        <!-- 좌측 세로 눈금 -->
+        <line x1="14" y1="140" x2="26" y2="140" stroke="#D8D8D8" stroke-width="1"/>
+        <line x1="14" y1="158" x2="26" y2="158" stroke="#D8D8D8" stroke-width="1"/>
+        <line x1="14" y1="176" x2="26" y2="176" stroke="#D8D8D8" stroke-width="1"/>
+        <line x1="14" y1="194" x2="26" y2="194" stroke="#D8D8D8" stroke-width="1"/>
+        <text x="2"  y="170" font-size="7" fill="#C0C0C0" font-family="monospace" writing-mode="vertical-rl">03</text>
+
+        <!-- 수평 단선 -->
+        <line x1="0"   y1="210" x2="50"  y2="210" stroke="#E0E0E0" stroke-width="1"/>
+        <line x1="350" y1="210" x2="400" y2="210" stroke="#E0E0E0" stroke-width="1"/>
+
+        <!-- 검정 포인트 점 -->
+        <circle cx="375" cy="190" r="5" fill="#1A1A1A"/>
+        <circle cx="30"  cy="320" r="3" fill="#C8C8C8"/>
+        <circle cx="385" cy="340" r="2" fill="#C8C8C8"/>
+
+        <!-- 우측 상단 숫자 라벨 -->
+        <text x="335" y="255" font-size="8" fill="#C0C0C0" font-family="monospace">8  20</text>
+
+        <!-- 좌하단 소형 그리드 -->
+        <rect x="12" y="330" width="44" height="32" stroke="#E0E0E0" stroke-width=".8" fill="none"/>
+        <line x1="12" y1="346" x2="56" y2="346" stroke="#E8E8E8" stroke-width=".5"/>
+        <line x1="34" y1="330" x2="34" y2="362" stroke="#E8E8E8" stroke-width=".5"/>
+      </svg>
+
+      <!-- 프로필 이미지 -->
+      <img src="IMG_2899.JPG"
+           alt="얼짱몸짱 프로필"
+           class="collage-img"
+           style="border-radius:4px; box-shadow: 0 20px 60px rgba(0,0,0,0.12);" />
+    </div>
+
+    <!-- 좌측 플로팅 라벨 -->
+    <div class="absolute left-6 sm:left-10 top-1/2 -translate-y-1/2 hidden sm:block">
+      <p style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#BBBBBB;writing-mode:vertical-rl;transform:rotate(180deg);">Explore</p>
+      <p class="mt-3" style="font-size:.7rem;letter-spacing:.05em;color:#555;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;">얼짱몸짱</p>
+    </div>
+
+  </div>
+
+  <!-- ③ 초대형 이름 -->
+  <div class="overflow-hidden px-2 pb-0">
+    <h1 class="hero-name fade-up d1">얼짱몸짱</h1>
+  </div>
+
+  <!-- ④ 하단 바 : 타이핑 텍스트 + CTA -->
+  <div class="hero-bar fade-up d2">
+    <div class="flex flex-col sm:flex-row items-center justify-between px-6 sm:px-10 py-5 gap-4">
+      <p class="text-sm text-center sm:text-left" style="color:#555;">
+        <span id="typed-text"></span><span class="cursor"></span>
+      </p>
+      <div class="flex gap-3 shrink-0">
+        <a href="#contact"
+           class="px-5 py-2 rounded-full text-sm font-semibold text-white transition-colors"
+           style="background:#0A0A0A;">연락하기</a>
+        <a href="#projects"
+           class="px-5 py-2 rounded-full text-sm font-semibold transition-colors"
+           style="border:1.5px solid #D0D0D0; color:#333;">프로젝트 보기</a>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     ABOUT
+══════════════════════════════════════════════ -->
+<section id="about" class="bg-gray-50 border-t border-gray-200 py-24 sm:py-32">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <!-- Header -->
+    <p class="fade-up sec-label mb-4">About</p>
+    <h2 class="fade-up d1 sec-title mb-3">AI의 가능성을 믿는 직장인</h2>
+    <p class="fade-up d2 body-text mb-14 max-w-xl">
+      AI의 가능성과 효용성을 믿고, 이를 적극 전파하는 직장인입니다.<br/>
+      기술이 사람들의 삶을 더 풍요롭게 만든다는 확신으로,<br/>
+      오늘도 AI의 가치를 주변에 알리고 있습니다.
+    </p>
+
+    <!-- Hobbies -->
+    <p class="fade-up sec-label mb-5">취미</p>
+    <div class="grid sm:grid-cols-3 gap-5">
+
+      <!-- Soccer -->
+      <div class="hcard fade-up d1">
+        <div class="h-44 overflow-hidden">
+          <img src="이건United220.JPG"
+               alt="축구" class="w-full h-full object-cover" style="object-position: center top;" />
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-1">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3 L14.5 8 L20 8.5 L16 13 L17.5 19 L12 16 L6.5 19 L8 13 L4 8.5 L9.5 8 Z"/>
+            </svg>
+            <span class="text-sm font-700 text-charcoal" style="font-weight:700;">축구</span>
+          </div>
+          <p class="text-xs text-muted" style="color:#5C5C5C;">팀워크와 전략의 스포츠</p>
+        </div>
+      </div>
+
+      <!-- Running -->
+      <div class="hcard fade-up d2">
+        <div class="h-44 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&h=360&auto=format&fit=crop&q=80"
+               alt="달리기" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-1">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-dusty shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="13" cy="4" r="1.5"/>
+              <path d="M8 17l2-5 2.5 2 3-6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 12l3 1 2 4H7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 13l1 4 3 1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="text-sm text-charcoal" style="font-weight:700;">달리기</span>
+          </div>
+          <p class="text-xs text-muted" style="color:#5C5C5C;">매일 아침 맑은 공기와 함께</p>
+        </div>
+      </div>
+
+      <!-- Cooking -->
+      <div class="hcard fade-up d3">
+        <div class="h-44 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=600&h=360&auto=format&fit=crop&q=80"
+               alt="요리" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-1">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2C8 2 4 5 4 9L4 20L20 20L20 9C20 5 16 2 12 2Z" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 9L15 9" stroke-linecap="round"/>
+              <path d="M12 2L12 6" stroke-linecap="round"/>
+            </svg>
+            <span class="text-sm text-charcoal" style="font-weight:700;">요리</span>
+          </div>
+          <p class="text-xs text-muted" style="color:#5C5C5C;">정성을 담아 만드는 한 끼</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     SKILLS
+══════════════════════════════════════════════ -->
+<section id="skills" class="bg-white border-t border-gray-200 py-24 sm:py-32">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <p class="fade-up sec-label mb-4">Skills</p>
+    <h2 class="fade-up d1 sec-title mb-3">기술 스택</h2>
+    <p class="fade-up d2 body-text mb-12">필요한 것만, 그리고 제대로.</p>
+
+    <div class="space-y-10">
+
+      <!-- Frontend -->
+      <div class="fade-up d1">
+        <p class="text-xs font-semibold tracking-widest uppercase text-muted mb-4">Frontend</p>
+        <div class="flex flex-wrap gap-3">
+          <span class="pill">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="#E34F26"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg>
+            HTML5
+          </span>
+          <span class="pill">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="#264DE4"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z"/></svg>
+            CSS3
+          </span>
+          <span class="pill">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="#F7DF1E"><rect width="24" height="24" rx="2"/><path d="M7.5 18.5l1.41-1.41A2 2 0 0010.5 18c.97 0 1.5-.52 1.5-1.5V10h2v6.5C14 18.43 12.93 20 10.5 20c-1.3 0-2.34-.54-3-1.5zm7.5-.5l1.41-1.41c.5.6 1.1.91 1.84.91.8 0 1.25-.4 1.25-1 0-.62-.45-.9-1.61-1.29l-.56-.18c-1.62-.52-2.58-1.43-2.58-2.98 0-1.77 1.35-2.92 3.23-2.92 1.12 0 2.07.39 2.77 1.1L19.36 12c-.44-.55-.97-.8-1.68-.8-.75 0-1.18.36-1.18.87 0 .6.41.85 1.51 1.22l.56.18c1.88.62 2.84 1.52 2.84 3.1 0 1.93-1.4 3.03-3.51 3.03-1.4 0-2.58-.55-3.4-1.6z" fill="#000"/></svg>
+            JavaScript
+          </span>
+          <span class="pill">
+            <svg viewBox="0 0 54 33" class="w-5 h-4 shrink-0" fill="#06B6D4"><path fill-rule="evenodd" clip-rule="evenodd" d="M27 0c-7.2 0-11.7 3.6-13.5 10.8 2.7-3.6 5.85-4.95 9.45-4.05 2.054.513 3.522 2.004 5.147 3.653C30.744 13.09 33.808 16.2 40.5 16.2c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C36.756 3.11 33.692 0 27 0zM13.5 16.2C6.3 16.2 1.8 19.8 0 27c2.7-3.6 5.85-4.95 9.45-4.05 2.054.514 3.522 2.004 5.147 3.653C17.244 29.29 20.308 32.4 27 32.4c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C23.256 19.31 20.192 16.2 13.5 16.2z"/></svg>
+            Tailwind CSS
+          </span>
+        </div>
+      </div>
+
+      <!-- AI Tools -->
+      <div class="fade-up d2">
+        <p class="text-xs font-semibold tracking-widest uppercase text-muted mb-4">AI & Tools</p>
+        <div class="flex flex-wrap gap-3">
+          <span class="pill">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            ChatGPT
+          </span>
+          <span class="pill">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Claude AI
+          </span>
+          <span class="pill">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            프롬프트 엔지니어링
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     PROJECTS
+══════════════════════════════════════════════ -->
+<section id="projects" class="bg-gray-50 border-t border-gray-200 py-24 sm:py-32">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <p class="fade-up sec-label mb-4">Projects</p>
+    <h2 class="fade-up d1 sec-title mb-3">프로젝트 &amp; 포트폴리오</h2>
+    <p class="fade-up d2 body-text mb-12">AI를 활용해 만든 작업들을 소개합니다.</p>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Card 1 -->
+      <div class="pcard fade-up d1">
+        <div class="h-44 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=600&h=360&auto=format&fit=crop&q=80"
+               alt="AI 업무 자동화" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+        </div>
+        <div class="p-6">
+          <h3 class="text-base font-bold text-charcoal mb-2">AI 업무 자동화 프로젝트</h3>
+          <p class="text-sm body-text mb-4" style="font-size:.85rem;">
+            반복 업무를 AI로 자동화해 팀 생산성을 크게 향상시킨 사내 프로젝트입니다.
+          </p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">ChatGPT API</span>
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">JavaScript</span>
+          </div>
+          <a href="#" class="inline-flex items-center gap-1 text-forest text-sm font-semibold hover:text-forest-dark transition-colors">
+            자세히 보기
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="pcard fade-up d2">
+        <div class="h-44 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=360&auto=format&fit=crop&q=80"
+               alt="AI 교육 콘텐츠" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+        </div>
+        <div class="p-6">
+          <h3 class="text-base font-bold text-charcoal mb-2">AI 활용 교육 콘텐츠</h3>
+          <p class="text-sm body-text mb-4" style="font-size:.85rem;">
+            동료들을 위해 제작한 AI 툴 활용법 가이드 및 교육 자료 시리즈입니다.
+          </p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">Claude AI</span>
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">HTML/CSS</span>
+          </div>
+          <a href="#" class="inline-flex items-center gap-1 text-forest text-sm font-semibold hover:text-forest-dark transition-colors">
+            자세히 보기
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="pcard fade-up d3">
+        <div class="h-44 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=600&h=360&auto=format&fit=crop&q=80"
+               alt="프로필 사이트" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+        </div>
+        <div class="p-6">
+          <h3 class="text-base font-bold text-charcoal mb-2">개인 프로필 웹사이트</h3>
+          <p class="text-sm body-text mb-4" style="font-size:.85rem;">
+            북유럽 감성의 모던한 프로필 사이트. 순수 HTML/CSS/JS + Tailwind로 제작했습니다.
+          </p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">HTML</span>
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">Tailwind CSS</span>
+            <span class="text-xs px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-muted font-medium">JavaScript</span>
+          </div>
+          <a href="#" class="inline-flex items-center gap-1 text-forest text-sm font-semibold hover:text-forest-dark transition-colors">
+            자세히 보기
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     YOUTUBE
+══════════════════════════════════════════════ -->
+<section id="youtube" class="bg-white border-t border-gray-200 py-24 sm:py-32">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <p class="fade-up sec-label mb-4">YouTube</p>
+    <h2 class="fade-up d1 sec-title mb-3">유튜브 채널</h2>
+    <p class="fade-up d2 body-text mb-10">
+      AI 활용 팁과 일상을 기록하는 채널 <strong class="text-charcoal font-semibold">효도왕꽁피디</strong>를 운영하고 있습니다.
+    </p>
+
+    <!-- Channel link card -->
+    <div class="fade-up d2 mb-10">
+      <a href="https://www.youtube.com/@comblepd" target="_blank" rel="noopener noreferrer"
+         class="group inline-flex items-center gap-4 border-2 border-border rounded-xl px-6 py-4 hover:border-[#FF0000] transition-all bg-white hover:shadow-sm">
+        <!-- YouTube icon -->
+        <div class="w-10 h-10 rounded-lg bg-[#FF0000]/10 flex items-center justify-center shrink-0 group-hover:bg-[#FF0000]/20 transition-colors">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="#FF0000">
+            <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs text-muted mb-0.5 font-medium">YouTube 채널</p>
+          <p class="text-charcoal font-bold group-hover:text-[#FF0000] transition-colors">효도왕꽁피디</p>
+        </div>
+        <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted ml-auto group-hover:text-[#FF0000] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Embedded video -->
+    <div class="fade-up d3 max-w-2xl">
+      <p class="text-xs font-semibold tracking-widest uppercase text-muted mb-4">최신 영상</p>
+      <div class="yt-wrap shadow-sm">
+        <iframe
+          src="https://www.youtube.com/embed/ozJYQst1pGE"
+          title="효도왕꽁피디 유튜브 영상"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     CONTACT
+══════════════════════════════════════════════ -->
+<section id="contact" class="bg-gray-50 border-t border-gray-200 py-24 sm:py-32">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <div class="max-w-xl">
+      <p class="fade-up sec-label mb-4">Contact</p>
+      <h2 class="fade-up d1 sec-title mb-4">함께 이야기해요</h2>
+      <p class="fade-up d2 body-text mb-10">
+        AI에 관한 이야기, 협업 제안, 혹은 단순한 안부 인사도 언제든지 환영합니다.
+      </p>
+
+      <div class="fade-up d3 flex flex-col gap-4">
+        <!-- Email -->
+        <a href="mailto:matsay@hanmail.net"
+           class="group inline-flex items-center gap-4 border-2 border-border rounded-xl px-6 py-5 hover:border-forest transition-all bg-white hover:shadow-sm">
+          <div class="w-10 h-10 rounded-lg bg-forest/10 flex items-center justify-center shrink-0 group-hover:bg-forest/20 transition-colors">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-forest" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-muted mb-0.5 font-semibold">이메일</p>
+            <p class="text-charcoal font-bold group-hover:text-forest transition-colors">matsay@hanmail.net</p>
+          </div>
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted ml-auto group-hover:text-forest group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+
+        <!-- YouTube -->
+        <a href="https://www.youtube.com/@comblepd" target="_blank" rel="noopener noreferrer"
+           class="group inline-flex items-center gap-4 border-2 border-border rounded-xl px-6 py-5 hover:border-[#FF0000] transition-all bg-white hover:shadow-sm">
+          <div class="w-10 h-10 rounded-lg bg-[#FF0000]/10 flex items-center justify-center shrink-0 group-hover:bg-[#FF0000]/20 transition-colors">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="#FF0000">
+              <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-muted mb-0.5 font-semibold">YouTube</p>
+            <p class="text-charcoal font-bold group-hover:text-[#FF0000] transition-colors">효도왕꽁피디 채널 구독하기</p>
+          </div>
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted ml-auto group-hover:text-[#FF0000] group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════ -->
+<footer class="bg-white border-t border-border py-10">
+  <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span class="text-base font-bold text-charcoal">얼짱몸짱</span>
+    <p class="text-sm text-muted">AI의 가능성은 무한합니다 — © 2026</p>
+    <div class="flex items-center gap-4">
+      <a href="https://www.youtube.com/@comblepd" target="_blank" rel="noopener noreferrer"
+         class="text-muted hover:text-[#FF0000] transition-colors" aria-label="YouTube">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">
+          <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+      </a>
+      <a href="mailto:matsay@hanmail.net"
+         class="text-muted hover:text-forest transition-colors" aria-label="Email">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+  // ── 1. Nav scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  // ── 2. Hamburger menu
+  const menuBtn = document.getElementById('menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const [b1, b2, b3] = ['b1','b2','b3'].map(id => document.getElementById(id));
+  let open = false;
+
+  menuBtn.addEventListener('click', () => {
+    open = !open;
+    mobileMenu.classList.toggle('open', open);
+    if (open) {
+      b1.style.transform = 'translateY(6.5px) rotate(45deg)';
+      b2.style.opacity   = '0';
+      b3.style.transform = 'translateY(-6.5px) rotate(-45deg)';
+    } else {
+      b1.style.transform = b3.style.transform = '';
+      b2.style.opacity   = '';
+    }
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      open = false;
+      mobileMenu.classList.remove('open');
+      b1.style.transform = b3.style.transform = '';
+      b2.style.opacity   = '';
+    });
+  });
+
+  // ── 3. Fade-up observer
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+  // ── 4. Typing effect
+  const phrases = [
+    'AI의 가능성과 효용성을 믿고, 적극 전파합니다.',
+    '기술이 삶을 더 풍요롭게 만든다고 믿습니다.',
+    '오늘도 AI의 가치를 세상에 알리고 있습니다.',
+  ];
+  const el = document.getElementById('typed-text');
+  let pi = 0, ci = 0, del = false;
+
+  function type() {
+    const cur = phrases[pi];
+    el.textContent = del ? cur.slice(0, --ci) : cur.slice(0, ++ci);
+    if (!del && ci === cur.length)  { del = true;  return setTimeout(type, 2200); }
+    if (del  && ci === 0)           { del = false; pi = (pi+1) % phrases.length; }
+    setTimeout(type, del ? 32 : 52);
+  }
+  setTimeout(type, 800);
+</script>
+
+</body>
+</html>

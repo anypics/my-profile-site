@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code / OMC
+.claude/
+.omc/
+
+# Thumbnails
+Thumbs.db
+
+# Logs
+*.log
